@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Đồng hồ Đếm ngược Tích tắc</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Oswald', Arial, sans-serif;
+      background: linear-gradient(135deg, #f3f3f3 50%, #dde6f5 100%);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      position: relative;
+    }
+    .user-info {
+      position: absolute;
+      top: 18px;
+      right: 32px;
+      background: rgba(44,84,136,0.07);
+      padding: 10px 22px;
+      border-radius: 13px;
+      box-shadow: 0 1px 8px rgba(44,84,136,0.08);
+      font-size: 1.2em;
+      color: #244488;
+      font-weight: 500;
+      letter-spacing: 1px;
+      z-index: 10;
+      text-shadow: 0 2px 8px #c8e6e6;
+    }
+    h2 {
+      margin-top: 52px;
+      font-size: 2.7em;
+      color: #244488;
+      text-shadow: 1px 1px 12px #aac7e7;
+      letter-spacing: 2px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #244488, #227e54 80%, #a6f3d8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .timer-box {
+      margin: 30px 0 20px;
+      padding: 46px 60px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 10px 32px rgba(44,84,136,0.13), 0 1px 14px #aac7e7;
+      display: inline-block;
+      transition: box-shadow .4s;
+    }
+    .timer {
+      font-size: 5em;
+      font-variant-numeric: tabular-nums;
+      color: #244488;
+      font-weight: bold;
+      transition: color .3s, text-shadow .3s;
+      text-shadow: 0 1px 32px #b3c5e6;
+      letter-spacing: 2px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .running .timer {
+      color: #227e54;
+      text-shadow: 0 2px 28px #c8e6e6;
+    }
+    .ending .timer {
+      color: #d03232;
+      text-shadow: 0 2px 32px #ffcccc;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% {text-shadow: 0 2px 32px #ffcccc;}
+      50% {text-shadow: 0 2px 70px #ffaaaa;}
+      100% {text-shadow: 0 2px 32px #ffcccc;}
+    }
+    .status {
+      font-size: 1.4em;
+      color: #227e54;
+      margin: 10px 0 0 0;
+      min-height: 30px;
+      font-weight: 400;
+      transition: color .3s;
+      text-align: center;
+      text-shadow: 0 1px 6px #c8e6e6;
+    }
+    .ending .status {
+      color: #d03232;
+      animation: pulse 1s infinite;
+    }
+    .button-group {
+      margin: 28px 0;
+      display: flex;
+      gap: 26px;
+      justify-content: center;
+    }
+    button {
+      font-family: inherit;
+      font-size: 1.25em;
+      padding: 15px 48px;
+      border: none;
+      border-radius: 22px;
+      background: linear-gradient(90deg, #244488 60%, #85a8f3 100%);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 2px 14px #aac7e7;
+      cursor: pointer;
+      transition: background .3s, box-shadow .3s, transform .2s;
+      outline: none;
+    }
+    button:hover, button:focus {
+      background: linear-gradient(90deg, #227e54 80%, #a6f3d8 100%);
+      box-shadow: 0 4px 22px #a6f3d8;
+      transform: scale(1.08);
+    }
+    .done {
+      color: #244488;
+      font-size: 2.05em;
+      font-weight: bold;
+      text-shadow: 0 2px 24px #b3c5e6;
+      padding: 14px 0;
+      letter-spacing: 1px;
+      text-align: center;
+      display: block;
+    }
+    /* Thêm hiệu ứng background */
+    .bg-circles {
+      position: fixed;
+      left: 0; top: 0; width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bg-circles span {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.16;
+      background: radial-gradient(circle, #244488 0%, #aac7e7 100%);
+      animation: float 14s linear infinite alternate;
+      filter: blur(2px);
+    }
+    .bg-circles .c1 { width: 180px; height: 180px; left: 16vw; top: 8vh; animation-delay: 0s;}
+    .bg-circles .c2 { width: 120px; height: 120px; left: 70vw; top: 12vh; animation-delay: 2s;}
+    .bg-circles .c3 { width: 220px; height: 220px; left: 60vw; top: 60vh; animation-delay: 4s;}
+    .bg-circles .c4 { width: 100px; height: 100px; left: 24vw; top: 70vh; animation-delay: 7s;}
+    @keyframes float {
+      0% {transform: translateY(0);}
+      100% {transform: translateY(60px);}
+    }
+    @media(max-width:600px){
+      .timer-box {padding: 18px 7px;}
+      .timer {font-size: 2.7em;}
+      button {padding: 10px 18px;font-size:1em;}
+      .user-info {font-size: 1em; right: 10px; top: 6px;}
+      h2 {font-size: 1.4em;}
+    }
+  </style>
+</head>
+<body>
+  <div class="user-info">Nguyễn Tài Đức - 10QT3A</div>
+  <div class="bg-circles">
+    <span class="c1"></span>
+    <span class="c2"></span>
+    <span class="c3"></span>
+    <span class="c4"></span>
+  </div>
+  <h2>Đồng hồ Đếm ngược</h2>
+  <div class="button-group">
+    <button onclick="startTimer(3)">Bắt đầu 3 phút</button>
+    <button onclick="startTimer(5)">Bắt đầu 5 phút</button>
+  </div>
+  <div id="timer-box" class="timer-box">
+    <div id="timer" class="timer">00:00</div>
+    <div id="status" class="status"></div>
+  </div>
+  <audio id="bell_start" src="chiu.mp3"></audio>
+  <audio id="beep" src="ti.mp3"></audio>
+  <audio id="bell_end" src="lo.mp3"></audio>
+  <script>
+    let countdown;
+    let remaining = 0;
+    let isEnding = false;
+    let beepVolumeNormal = 0.6;
+    let beepVolumeLoud = 1.0;
+
+    // Dừng tất cả âm thanh
+    function stopAllSounds() {
+      ['bell_start', 'beep'].forEach(id => {
+        const audio = document.getElementById(id);
+        audio.pause();
+        audio.currentTime = 0;
+      });
+      // Không dừng bell_end vì nó sẽ phát sau
+    }
+
+    // Chuông reng: bắt đầu
+    function playBellStart() {
+      const audio = document.getElementById('bell_start');
+      audio.pause();
+      audio.currentTime = 0;
+      audio.volume = 1.0;
+      audio.play();
+      return new Promise(resolve => { audio.onended = resolve; });
+    }
+    // Chuông reng: kết thúc
+    function playBellEnd() {
+      const audio = document.getElementById('bell_end');
+      audio.pause();
+      audio.currentTime = 0;
+      audio.volume = 1.0;
+      audio.play();
+    }
+    // Tick-tắc mỗi giây
+    function playBeep(loud = false) {
+      const audio = document.getElementById('beep');
+      audio.pause();
+      audio.currentTime = 0;
+      audio.volume = loud ? beepVolumeLoud : beepVolumeNormal;
+      audio.play();
+    }
+
+    async function startTimer(minutes) {
+      clearInterval(countdown);
+      stopAllSounds(); // Đảm bảo dừng âm thanh trước khi bắt đầu mới
+      remaining = minutes * 60;
+      isEnding = false;
+      document.getElementById('timer-box').className = 'timer-box running';
+      document.getElementById('status').textContent = "Chuông reng bắt đầu...";
+      updateDisplay();
+
+      await playBellStart(); // Chuông reng bắt đầu
+
+      document.getElementById('status').textContent = "Đang chạy...";
+      playBeep(); // phát tick đầu tiên
+
+      countdown = setInterval(() => {
+        remaining--;
+        updateDisplay();
+
+        if (remaining === 30) {
+          isEnding = true;
+          document.getElementById('timer-box').className = 'timer-box ending';
+          document.getElementById('status').textContent = "Sắp hết giờ rồi các cậu ơi ";
+        }
+        if (remaining > 0) {
+          playBeep(isEnding); // tick bình thường, 30s cuối tick to
+        }
+        if (remaining <= 0) {
+          clearInterval(countdown);
+          document.getElementById('timer').textContent = '00:00';
+          document.getElementById('timer-box').className = 'timer-box';
+          document.getElementById('status').innerHTML =
+            '<span class="done">HẾT GIỜ! Chuông reng kết thúc.</span>';
+          stopAllSounds();       // Dừng tất cả âm thanh trước khi phát kết thúc
+          playBellEnd();         // Chỉ phát chuông kết thúc
+        }
+      }, 1000);
+    }
+
+    function updateDisplay() {
+      if (remaining >= 0) {
+        let m = Math.floor(remaining / 60);
+        let s = remaining % 60;
+        document.getElementById('timer').textContent =
+          (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+    }
+  </script>
+</body>
+</html>
